@@ -14,7 +14,7 @@ structure, including:
 * **DCT** (Data Category Tagging) style -- module-namespaced elements
   (e.g., `<basic:definition>`) *(planned)*
 
-The library is built on https://github.com/lutaml/lutaml-model[`lutaml-model`]
+The library is built on https://github.com/lutaml/lutaml[`lutaml`]
 for declarative XML serialization.
 
 [NOTE]

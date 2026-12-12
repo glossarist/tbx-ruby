@@ -23,7 +23,7 @@ bundle exec rake
 
 ## Architecture
 
-This is a Ruby gem for parsing and serializing TBX (Termbase Exchange) documents per ISO 30042:2019. It uses `lutaml-model` for XML serialization/deserialization.
+This is a Ruby gem for parsing and serializing TBX (Termbase Exchange) documents per ISO 30042:2019. It uses `lutaml` for XML serialization/deserialization.
 
 ### Namespace Structure
 
@@ -117,7 +117,7 @@ end
 **DataElement Concern** (`lib/tbx/data_element.rb`):
 - `Tbx::DataElement` — injects shared attributes (id, lang, target, datatype, type, content) via `self.included(base)` hook
 - `Tbx::DataElement::InlineContent` — adds inline child attributes (hi, ec, foreign, ph, sc) for elements with `entity.noteText` content
-- XML mappings remain explicit per class (lutaml-model's `xml do` uses `instance_eval` on a separate context)
+- XML mappings remain explicit per class (lutaml's `xml do` uses `instance_eval` on a separate context)
 - Included by: Admin, Descrip, TermNote (with InlineContent); AdminNote, DescripNote, TransacNote, Transac, Ref (without)
 
 **Module TYPES/VALUES** (`lib/tbx/modules/`):
