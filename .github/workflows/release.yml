@@ -2,10 +2,15 @@
 # See https://github.com/metanorma/cimas
 name: release
 
+# pull-requests: write matches the ceiling the called chain declares
+# (metanorma/ci rubygems-release.yml); a reusable workflow cannot exceed
+# the caller's grant, and the missing permission startup-fails the run
+# before any job starts.
 permissions:
   contents: write
   packages: write
   id-token: write
+  pull-requests: write
 
 on:
   workflow_dispatch:
