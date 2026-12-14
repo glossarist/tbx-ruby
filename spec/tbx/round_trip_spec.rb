@@ -32,8 +32,10 @@ RSpec.describe "TBX round-trips" do
           encoding: "utf-8",
         )
 
-        # Strip processing instructions — lutaml-model drops them during parse
-        original = doc.gsub(/<\?(?!xml)[^?]*\?>/, "")
+        # Strip every processing instruction (the fixtures carry
+        # xml-model schematron/relaxng PIs the parser drops) and the BOM —
+        # canon 0.3.x counts both as content, as it should.
+        original = doc.gsub(/<\?[^?]*\?>/, "").sub(/\A\uFEFF/, "")
 
         expect(generated).to be_xml_equivalent_to(original)
       end
@@ -74,7 +76,7 @@ RSpec.describe "TBX round-trips" do
           encoding: "utf-8",
         )
 
-        original = doc.gsub(/<\?(?!xml)[^?]*\?>/, "")
+        original = doc.gsub(/<\?[^?]*\?>/, "").sub(/\A\uFEFF/, "")
 
         expect(generated).to be_xml_equivalent_to(original)
       end
