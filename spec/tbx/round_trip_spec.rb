@@ -32,10 +32,9 @@ RSpec.describe "TBX round-trips" do
           encoding: "utf-8",
         )
 
-        # Strip every processing instruction (the fixtures carry
-        # xml-model schematron/relaxng PIs the parser drops) and the BOM —
-        # canon 0.3.x counts both as content, as it should.
-        original = doc.gsub(/<\?[^?]*\?>/, "").sub(/\A\uFEFF/, "")
+        # The parser preserves the xml-model processing instructions and
+        # emits them on round-trip; strip only the BOM.
+        original = doc.delete_prefix("\uFEFF")
 
         expect(generated).to be_xml_equivalent_to(original)
       end
@@ -76,7 +75,7 @@ RSpec.describe "TBX round-trips" do
           encoding: "utf-8",
         )
 
-        original = doc.gsub(/<\?[^?]*\?>/, "").sub(/\A\uFEFF/, "")
+        original = doc.delete_prefix("\uFEFF")
 
         expect(generated).to be_xml_equivalent_to(original)
       end
