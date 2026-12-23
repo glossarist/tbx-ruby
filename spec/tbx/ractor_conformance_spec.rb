@@ -11,7 +11,9 @@ require "spec_helper"
 # whose constructors are marked ractor-unsafe.
 RSpec.describe "Ractor conformance" do
   before do
-    skip "Ractor is required" unless defined?(Ractor) && Ractor.respond_to?(:new)
+    unless defined?(Ractor) && Ractor.respond_to?(:new)
+      skip "Ractor is required"
+    end
   end
 
   let(:tbx_path) do
@@ -35,7 +37,7 @@ RSpec.describe "Ractor conformance" do
   end
 
   it "serializes a TBX document in a non-main Ractor",
-     pending: "XML output builds documents through the ractor-unsafe Nokogiri adapter" do
+     pending: "XML output builds through Nokogiri (ractor-unsafe)" do
     ractor = Ractor.new(tbx_path) do |path|
       document = Tbx::Document.from_xml(File.read(path))
       document.to_xml(pretty: true, declaration: true, encoding: "utf-8")
