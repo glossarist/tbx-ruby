@@ -18,11 +18,6 @@ RSpec.configure do |config|
   end
 end
 
-require "lutaml/model"
-Lutaml::Model::Config.configure do |config|
-  config.xml_adapter_type = :nokogiri
-end
-
 Canon::Config.configure do |config|
   config.xml.match.profile = :spec_friendly
   config.xml.match.options = { comments: :ignore }
