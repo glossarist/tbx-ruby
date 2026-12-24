@@ -25,6 +25,11 @@ RSpec.describe "Ractor conformance" do
   end
 
   it "parses a TBX document in a non-main Ractor" do
+    if RUBY_VERSION.start_with?("4.1")
+      pending "lutaml#1854: Ruby 4.1 refuses class_eval on a " \
+              "main-created class during a worker parse"
+    end
+
     ractor = Ractor.new(tbx_path) do |path|
       document = Tbx::Document.from_xml(File.read(path))
       [document.class.name, document.to_hash.keys.first(3)]
@@ -36,6 +41,11 @@ RSpec.describe "Ractor conformance" do
   end
 
   it "serializes a TBX document in a non-main Ractor" do
+    if RUBY_VERSION.start_with?("4.1")
+      pending "lutaml#1854: Ruby 4.1 refuses class_eval on a " \
+              "main-created class during a worker parse"
+    end
+
     ractor = Ractor.new(tbx_path) do |path|
       document = Tbx::Document.from_xml(File.read(path))
       document.to_xml(pretty: true, declaration: true, encoding: "utf-8")
