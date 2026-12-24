@@ -6,9 +6,8 @@ require "spec_helper"
 # Ractors, so the public API has to run there. The spec is the gate for
 # class/module ivar writes and un-shareable Procs on the call path.
 #
-# Parsing runs in a worker on the leptris lane (the moxml default). XML
-# output does not: moxml builds documents through the Nokogiri adapter,
-# whose constructors are marked ractor-unsafe.
+# Both parsing and XML serialization run in a worker on the leptris lane
+# (the moxml default) with lutaml 0.12.45+.
 RSpec.describe "Ractor conformance" do
   before do
     unless defined?(Ractor) && Ractor.respond_to?(:new)
@@ -26,11 +25,6 @@ RSpec.describe "Ractor conformance" do
   end
 
   it "parses a TBX document in a non-main Ractor" do
-    if RUBY_VERSION.start_with?("4.1")
-      pending "lutaml#1854: Ruby 4.1 refuses define_method on a " \
-              "main-created class during a worker parse"
-    end
-
     ractor = Ractor.new(tbx_path) do |path|
       document = Tbx::Document.from_xml(File.read(path))
       [document.class.name, document.to_hash.keys.first(3)]
@@ -41,8 +35,7 @@ RSpec.describe "Ractor conformance" do
     expect(keys).to include("lang")
   end
 
-  it "serializes a TBX document in a non-main Ractor",
-     pending: "XML output builds through Nokogiri (ractor-unsafe)" do
+  it "serializes a TBX document in a non-main Ractor" do
     ractor = Ractor.new(tbx_path) do |path|
       document = Tbx::Document.from_xml(File.read(path))
       document.to_xml(pretty: true, declaration: true, encoding: "utf-8")
