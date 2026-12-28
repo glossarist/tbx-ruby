@@ -12,7 +12,7 @@ structure, including:
 * **DCA** (Data Category Archive) style -- standard TBX element names with
   `type` attributes (e.g., `<descrip type="definition">`)
 * **DCT** (Data Category Tagging) style -- module-namespaced elements
-  (e.g., `<basic:definition>`) *(planned)*
+  (e.g., `<basic:definition>`)
 
 The library is built on https://github.com/lutaml/lutaml-model[`lutaml-model`]
 for declarative XML serialization.
@@ -129,6 +129,127 @@ note = Tbx::TermNote.new(
   content: [Tbx::TermNote::VALUES[:part_of_speech][:noun]],
 )
 ----
+
+== TBX Styles
+
+ISO 30042:2019 defines two serialization styles for the same data model:
+
+[cols="1,2,3",options="header"]
+|===
+| Style | Data-category elements | Example
+
+| DCA (Data Category Archive)
+| Core-namespace elements classified by `@type`
+| `<descrip type="definition">`, `<termNote type="partOfSpeech">`, `<transac type="transactionType">`
+| DCT (Data Category Tagging)
+| One element per data category, in its module's XML namespace
+| `<basic:definition>`, `<min:partOfSpeech>`, `<basic:transactionType>`
+|===
+
+Both styles read into the same model: a DCT element is the DCA data-category
+element with its `type` implied by the element name.
+
+=== Reading either style
+
+`Tbx::Document.from_xml` recognizes the style from the document
+(`<tbx style="dct">` or `<tbx style="dca">`) — no option is needed:
+
+[source,ruby]
+----
+dct_doc = Tbx::Document.from_xml(File.read("astronomy_dct.tbx"))
+dct_doc.style   # => "dct"
+
+definition = dct_doc.text.body.concept_entry.first.lang_sec.first
+  .descrip_grp.first.descrip
+definition         # => #<Tbx::Descrip ...>
+definition.type    # => "definition"   (implied by <basic:definition>)
+definition.content # => ["A group of stars ..."]
+----
+
+The data categories, their module and their XML namespace all come from the
+module tables (`Tbx::Modules::Min`, `Basic`, `Linguist`):
+`Tbx::Dct.data_categories` lists them, and
+`Tbx::Dct.data_category("definition")` resolves a name to its module
+namespace (`http://www.tbxinfo.net/ns/basic`, prefix `basic`).
+
+=== Choosing the output style
+
+`Tbx::Document#to_xml` takes a `style:` option (`:dct` or `:dca`). Without
+it, the document is written in the style it was parsed from (its `style`
+attribute):
+
+[source,ruby]
+----
+doc.to_xml              # same style as the input document
+doc.to_xml(style: :dct) # module-namespaced data categories
+doc.to_xml(style: :dca) # @type-classified data categories
+doc.to_xml(pretty: true, declaration: true, encoding: "utf-8")
+----
+
+The emitted `@style` attribute follows the requested style: a document
+written with `style: :dct` declares `style="dct"`.
+
+=== What is preserved
+
+* **Data categories and their modules.** Each module table data category has
+  one DCT element name (`definition` -> `<basic:definition>`); the module
+  namespace URI and prefix (`min`, `basic`, `linguist`) come from the module
+  table and are declared on the root `<tbx>` element via `namespace_scope`.
+* **The model.** DCT reading produces the same DCA-shaped model objects
+  (`Tbx::Descrip`, `Tbx::Admin`, `Tbx::TermNote`, ...) with `@type` set, so
+  DCT and DCA documents compare model for model.
+* **Document order.** The order of data-category elements (and mixed-content
+  text) is carried through the model's `element_order`; re-serializing in
+  either style keeps it, and in-memory models get an order from their
+  attribute values.
+* **Non-data-category elements.** Header, back matter, notes, dates, terms
+  and inline elements are identical in both styles.
+* **Document-level parse state.** Processing instructions
+  (`<?xml-model ...?>`), the XML declaration and the encoding survive a
+  round trip.
+
+DCT -> DCT round trips are XML-equivalent to the official LTAC-Global DCT
+examples. The comparison normalizes
+
+* insignificant whitespace and attribute order (Canon semantic XML
+  comparison), and
+* namespace declaration formatting: the module namespaces are always
+  declared on the root element as `xmlns:min`, `xmlns:basic` and
+  `xmlns:linguist` with the conventional prefixes (the examples declare only
+  the modules they use).
+
+DCT -> DCA is lossless on the model: `to_xml(style: :dca)` writes the same
+data categories as `@type`-classified core elements and parsing that back
+gives the same model. `to_xml(style: :dct)` on a DCA document is likewise
+lossless.
+
+A data-category element whose `@type` no module defines (for example the
+custom `usageStatus` termNote type in some TBX-Min/TBX-Basic test files) has
+no DCT element name; `to_xml(style: :dct)` raises
+`Tbx::Dct::UnsupportedDataCategoryError` naming the data category.
+
+=== Validating DCT documents
+
+The bundled schemas in `reference-docs/schemas/` cover both styles. For DCT
+the NVDL schema ties together the core RNG, the dialect Schematron and the
+module RNGs:
+
+[source,text]
+----
+reference-docs/schemas/TBX-Basic_dialect_v1/DCT/TBX-Basic.nvdl
+reference-docs/schemas/TBX-Linguist_dialect/DCT/TBX-Linguist.nvdl
+reference-docs/schemas/TBX-Min_dialect/DCT/TBX-Min.nvdl
+----
+
+Run it with any NVDL-capable validator (e.g. `jing`, or an XML editor with
+NVDL support) against a fixture, for example
+`spec/fixtures/TBX_test_files/basic_dct_good.tbx`. For DCA the core RNG
+(`reference-docs/schemas/TBXcoreStructV03.rng`) plus the dialect Schematron
+(`reference-docs/schemas/TBX-Basic_DCA.sch`) apply.
+
+The test suite itself does not run an XML schema validator; the DCT fixtures
+in `spec/fixtures/TBX_test_files/` (copies of the LTAC-Global DCT examples)
+are the round-trip gate.
 
 == Supported TBX elements
 
@@ -469,6 +590,12 @@ Test fixtures are sourced from the
 https://github.com/LTAC-Global/TBX_test_files[TBX_test_files] repository
 maintained by https://ltac-global.org[LTAC Global], and from the dialect
 schemas and example files in `reference-docs/`.
+
+`spec/fixtures/TBX_test_files/basic_dct_good.tbx` and
+`spec/fixtures/TBX_test_files/linguist_dct_good.tbx` are copies of the
+LTAC-Global DCT examples (`reference-docs/schemas/TBX-Basic_dialect_v1/DCT/`,
+`reference-docs/schemas/TBX-Linguist_dialect/DCT/`); the round-trip specs
+exercise them together with the DCA examples.
 
 == Development
 

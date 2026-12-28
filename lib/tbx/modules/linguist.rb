@@ -9,6 +9,12 @@ module Tbx
     #
     # Source: Linguist.tbxmd, Linguist.rng, Linguist.sch
     module Linguist
+      # DCT module namespace URI and conventional prefix.
+      #
+      # Source: Linguist.tbxmd `<tbxmd module="linguist" ns="...">`
+      NAMESPACE_URI = "http://www.tbxinfo.net/ns/linguist"
+      NAMESPACE_PREFIX = "linguist"
+
       ADMIN_TYPES = {
         reading: "reading",
       }.freeze

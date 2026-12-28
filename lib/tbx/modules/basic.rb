@@ -10,6 +10,12 @@ module Tbx
     #
     # Source: Basic.tbxmd, Basic.rng, Basic.sch
     module Basic
+      # DCT module namespace URI and conventional prefix.
+      #
+      # Source: Basic.tbxmd `<tbxmd module="basic" ns="...">`
+      NAMESPACE_URI = "http://www.tbxinfo.net/ns/basic"
+      NAMESPACE_PREFIX = "basic"
+
       ADMIN_TYPES = {
         project_subset: "projectSubset",
         source: "source",

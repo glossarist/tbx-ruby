@@ -31,5 +31,70 @@ module Tbx
       map_element "tbxHeader", to: :tbx_header
       map_element "text", to: :text
     end
+
+    class << self
+      # Parse a TBX document in either style.
+      #
+      # A DCT-styled document (`<tbx style="dct">`, module-namespaced
+      # data-category elements) is parsed through the DCT twin model and
+      # projected onto the DCA-shaped model, so callers always get the
+      # same model — the data category of a DCT element is carried by
+      # the DCA element's `@type` attribute.
+      #
+      # @param data [String] TBX XML
+      # @param options [Hash] parse options passed through
+      # @return [Tbx::Document]
+      def from_xml(data, options = {})
+        return super unless Tbx::Document.equal?(self)
+        return super unless Tbx::Dct.dct_xml?(data)
+
+        Tbx::Dct::Projection.to_dca(
+          Tbx::Dct::Document.from_xml(data, options),
+        )
+      end
+    end
+
+    # Serialize the document.
+    #
+    # @param options [Hash] lutaml-model XML options (`pretty:`,
+    #   `declaration:`, `encoding:`, ...)
+    # @option options [Symbol, String] :style (:dct or :dca)
+    #   serialization style. `:dct` writes module-namespaced data-category
+    #   elements (`xmlns:basic="http://www.tbxinfo.net/ns/basic"`,
+    #   `<basic:definition>`); `:dca` writes the `@type`-classified core
+    #   elements. Defaults to the document's own `style` attribute — the
+    #   style the document was parsed from.
+    # @return [String] TBX XML
+    def to_xml(options = {})
+      return super if is_a?(::Tbx::Dct::Document)
+
+      options = options.dup
+      requested = options.delete(:style)
+      style = (requested || self.style).to_s
+      render_style(style, requested, options) || super
+    end
+
+    private
+
+    def render_style(style, requested, options)
+      if style == "dct"
+        dct_twin(requested).to_xml(options)
+      elsif requested
+        dca_copy(requested).to_xml(options)
+      end
+    end
+
+    # The DCT twin of this document, emitting the requested style.
+    def dct_twin(requested)
+      ::Tbx::Dct::Projection.to_dct(self).tap do |twin|
+        twin.style = requested.to_s if requested
+      end
+    end
+
+    # The `@style` attribute declares the serialized style; emit it on a
+    # shallow copy so the document itself is left untouched.
+    def dca_copy(requested)
+      dup.tap { |copy| copy.style = requested.to_s }
+    end
   end
 end
