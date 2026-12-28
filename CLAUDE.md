@@ -134,7 +134,14 @@ The TBX namespace is `urn:iso:std:iso:30042:ed-2` defined in `Tbx::Namespace`.
 - **DCA** (Data Category Archive): Uses standard element names like `<transac type="transactionType">`, `<descrip type="definition">`
 - **DCT** (Data Category Tagging): Uses module-namespaced elements like `<basic:transactionType>`, `<basic:definition>`
 
-Currently DCA style is fully supported. DCT support will be added.
+Both styles are supported and read into the same DCA-shaped model.
+`Tbx::Dct` (`lib/tbx/dct.rb`, `lib/tbx/dct/`) derives the DCT element
+names, module namespaces and twin models from the module tables
+(`Tbx::Modules::*`: `*_TYPES` + `NAMESPACE_URI`/`NAMESPACE_PREFIX`).
+`Tbx::Document.from_xml` detects the style from the document;
+`Tbx::Document#to_xml(style: :dct | :dca)` chooses the output style
+(default: the document's `style` attribute). `Tbx::Dct::Projection`
+projects the DCA-shaped model onto the DCT twin models and back.
 
 ### Reference Data
 

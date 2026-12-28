@@ -9,6 +9,12 @@ module Tbx
     #
     # Source: Min.tbxmd, Min.rng, Min.sch
     module Min
+      # DCT module namespace URI and conventional prefix.
+      #
+      # Source: Min.tbxmd `<tbxmd module="min" ns="...">`
+      NAMESPACE_URI = "http://www.tbxinfo.net/ns/min"
+      NAMESPACE_PREFIX = "min"
+
       ADMIN_TYPES = {
         customer_subset: "customerSubset",
       }.freeze

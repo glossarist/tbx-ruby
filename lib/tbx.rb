@@ -28,6 +28,9 @@ module Tbx
   # Shared concerns
   autoload :DataElement, "#{__dir__}/tbx/data_element"
 
+  # DCT (Data Category Tagging) style support
+  autoload :Dct, "#{__dir__}/tbx/dct"
+
   # Data elements
   autoload :Admin, "#{__dir__}/tbx/admin"
   autoload :AdminGrp, "#{__dir__}/tbx/admin_grp"
