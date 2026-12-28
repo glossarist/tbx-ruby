@@ -137,9 +137,9 @@ module Tbx
       # Reads the root `<tbx>` start tag only — the `style` attribute is
       # the document's declaration of its serialization style.
       def dct_xml?(xml)
-        return false unless xml.respond_to?(:to_str)
+        return false unless xml.is_a?(String)
 
-        tag = xml.to_str[/<(?:[A-Za-z_][\w.-]*:)?tbx\b[^>]*>/m]
+        tag = xml[/<(?:[A-Za-z_][\w.-]*:)?tbx\b[^>]*>/m]
         !tag.nil? && !tag.match(/\bstyle\s*=\s*["']dct["']/).nil?
       end
 

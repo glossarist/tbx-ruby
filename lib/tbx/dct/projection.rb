@@ -121,7 +121,7 @@ module Tbx
         # DCT has one element name per module data category, so a value
         # whose `@type` no module defines cannot be expressed in DCT.
         def data_category_for(item, kind)
-          type = item.respond_to?(:type) ? item.type : nil
+          type = item&.type
           category = type && Tbx::Dct.data_category(type)
           return category if category && category.kind == kind
 
@@ -275,7 +275,7 @@ module Tbx
           index = cursors[attribute]
           cursors[attribute] = index + 1
           value = nth_value(node.public_send(attribute), index)
-          type = value.respond_to?(:type) ? value.type : nil
+          type = value&.type
           category = type && Tbx::Dct.data_category(type)
           category ? element_entry(category.name) : nil
         end
@@ -304,7 +304,7 @@ module Tbx
 
         def kind_entries(value)
           list(value).filter_map do |item|
-            type = item.respond_to?(:type) ? item.type : nil
+            type = item&.type
             category = type && Tbx::Dct.data_category(type)
             element_entry(category.name) if category
           end
@@ -355,17 +355,13 @@ module Tbx
         end
 
         def copy_complement(source, target)
-          return unless source.respond_to?(:complement)
-
           target.complement = source.complement
         end
 
         def copy_declaration_state(source, target)
-          if source.respond_to?(:xml_declaration)
-            target.xml_declaration = source.xml_declaration
-          end
-          target.encoding = source.encoding if source.respond_to?(:encoding)
-          target.doctype = source.doctype if source.respond_to?(:doctype)
+          target.xml_declaration = source.xml_declaration
+          target.encoding = source.encoding
+          target.doctype = source.doctype
         end
       end
     end
